@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Authentication</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug-info { background: #f0f0f0; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Authentication Debug Page</h1>
+    
+    <div class="debug-info">
+        <h3>Current Authentication State:</h3>
+        <p><strong>Firebase Token:</strong> <span id="tokenStatus">Checking...</span></p>
+        <p><strong>User Info:</strong> <span id="userStatus">Checking...</span></p>
+        <p><strong>Current URL:</strong> <span id="currentUrl"></span></p>
+    </div>
+    
+    <div>
+        <button onclick="checkAuth()">Check Authentication</button>
+        <button onclick="clearAuth()">Clear Authentication</button>
+        <button onclick="testLogout()">Test Logout Function</button>
+        <button onclick="goToAuth()">Go to Auth Page</button>
+        <button onclick="goToMain()">Go to Main App</button>
+    </div>
+    
+    <div id="logs" class="debug-info">
+        <h3>Logs:</h3>
+        <div id="logContent"></div>
+    </div>
+
+    <script>
+        function log(message) {
+            const logContent = document.getElementById('logContent');
+            const timestamp = new Date().toLocaleTimeString();
+            logContent.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            console.log(message);
+        }
+        
+        function checkAuth() {
+            log('Checking authentication...');
+            
+            const token = localStorage.getItem('firebase_token');
+            const userInfo = localStorage.getItem('user_info');
+            
+            document.getElementById('tokenStatus').textContent = token ? `Present (${token.length} chars)` : 'Not found';
+            document.getElementById('userStatus').textContent = userInfo ? 'Present' : 'Not found';
+            document.getElementById('currentUrl').textContent = window.location.href;
+            
+            if (token && userInfo) {
+                try {
+                    const user = JSON.parse(userInfo);
+                    log(`User authenticated: ${user.email}`);
+                } catch (e) {
+                    log(`Error parsing user info: ${e.message}`);
+                }
+            } else {
+                log('No authentication found');
+            }
+        }
+        
+        function clearAuth() {
+            localStorage.removeItem('firebase_token');
+            localStorage.removeItem('user_info');
+            log('Authentication cleared');
+            checkAuth();
+        }
+        
+        function goToAuth() {
+            window.location.href = '/auth';
+        }
+        
+        function goToMain() {
+            window.location.href = '/';
+        }
+        
+        function testLogout() {
+            log('Testing logout functionality...');
+            log('This simulates what the main app logout should do:');
+            log('1. Clear localStorage');
+            clearAuth();
+            log('2. Clear cached variables');
+            log('3. Sign out from Firebase');
+            log('4. Redirect to auth page');
+            log('Test complete - check main app for actual logout functionality');
+        }
+        
+        // Check auth on page load
+        window.addEventListener('load', () => {
+            log('Debug page loaded');
+            checkAuth();
+        });
+    </script>
+</body>
+</html>
